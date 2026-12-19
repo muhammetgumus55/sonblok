@@ -1,12 +1,44 @@
 .site-nav {
-  display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem;
-  padding: 1rem 0; border-bottom: 1px solid var(--rule);
-  font-family: var(--sans), system-ui, sans-serif; font-size: 0.95rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--sans), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
-.site-nav a { color: var(--ink-2); text-decoration: none; padding: 0.25rem 0; border-bottom: 2px solid transparent; }
-.site-nav a:hover { color: var(--ink); }
-.site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
 
-/* Inside the auction page header bar */
-.bar .site-nav { padding: 0; border: 0; margin-left: 1.5rem; }
-@media (max-width: 900px) { .bar .site-nav { display: none; } }
+.site-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 0.22rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--ink);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--signal);
+}
+
+/* Inside the live auction page masthead */
+.masthead .site-nav {
+  padding: 0;
+  border: 0;
+  gap: 1.4rem;
+}
+
+@media (max-width: 900px) {
+  .masthead .site-nav {
+    order: 3;
+    flex-basis: 100%;
+    padding: 0.38rem 0 0.05rem;
+    border-top: 1px solid var(--rule);
+    gap: 1.15rem;
+    font-size: 0.85rem;
+  }
+}

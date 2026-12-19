@@ -1,26 +1,50 @@
-/* Small fallback row under the action area. Inherits the page tokens when they exist. */
+/* Keeper fallback box under the bidding controls. */
 .chain-actions {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border: 1px dashed var(--rule);
-  background: var(--ink);
-  color: var(--paper);
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-left: 4px solid var(--signal);
+  background: var(--chalk);
+  color: var(--ink);
   font-family: var(--sans), system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 0.9rem;
+  line-height: 1.38;
 }
-.chain-actions__note { margin: 0; }
+
+.chain-actions__note {
+  margin: 0;
+  font-weight: 500;
+}
+
 .chain-actions__btn {
-  margin-top: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--rule);
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--chalk);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 2px 2px 0 var(--rule-mid);
 }
-.chain-actions__btn:hover:not(:disabled) { background: var(--rule); color: var(--ink); }
-.chain-actions__btn:disabled { opacity: 0.5; cursor: default; }
-.chain-actions__hint, .chain-actions__err { margin: 6px 0 0; font-size: 12px; }
-.chain-actions__err { color: var(--signal); }
+
+.chain-actions__btn:hover:not(:disabled) {
+  background: #1B283D;
+}
+
+.chain-actions__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chain-actions__hint,
+.chain-actions__err {
+  margin: 0.38rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.chain-actions__err {
+  color: var(--signal);
+  font-weight: 600;
+}

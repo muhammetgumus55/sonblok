@@ -9,17 +9,17 @@ A locked token package (here: 10,000 DEMO that cannot be withdrawn for 180 days)
 ## How it works
 1. `start` escrows the position NFT. The auction cannot close during the first `safeBlocks`.
 2. `bid` locks the full amount in tUSD, at least 1% over the top bid. Outbid money stays locked, because an outbid bidder can still win.
-3. After `endBlock`, `draw` asks Pyth Entropy for a random number. The callback picks the closing block in `[windowStart, endBlock]`.
-4. `settle`: whoever led at the closing block wins, pays their own (already locked) bid and receives the NFT.
-5. `claim`: refund plus leader reward. Anyone can call it for anyone. A keeper script calls draw, settle and claim; the page shows the same buttons if the keeper is late.
+3. After `endBlock`, `draw` asks Pyth Entropy for a random number (paid from `BlockAuction`'s prepaid MON balance, ~0.11 MON per draw). The callback picks the closing block in `[windowStart, endBlock]`.
+4. `settle`: whoever led at the closing block wins, pays their own (already locked) bid and receives the NFT. If nobody had bid by `closeBlock`, the NFT returns to the seller and late bids are refunded.
+5. `claim` & `rescue`: `claim` sends each non-winner their refund plus leader reward (anyone can call it for anyone). If randomness stalls for 1,000 blocks, `rescue` cancels the lot and unlocks full refunds. A keeper script automates `draw`, `settle` and `claim`; the UI exposes the exact fallback button if the keeper is 8+ blocks late.
 
-Split of `price - reserve`: 10% to losing leaders by blocks led, 5% protocol fee, the rest to the seller, who also gets the full reserve. MON only pays gas.
+Split of `price - reserve`: 10% to losing leaders by blocks led, 5% protocol fee, the rest to the seller, who also gets the full reserve. Bidders only pay MON for gas.
 
 ## The app
-- `/` live auction: block tower, bidding, rewind to the closing block, settlement receipt, QR code, "Sell a position" panel. `/?id=N` shows lot N.
-- `/lots` every auction with state, price and winner. `/wallet` balances, key backup, past bids with a claim fallback, owned positions with withdraw once unlocked.
-- Join creates a burner wallet in the browser; `/api/drip` sends it 0.25 MON and 20,000 tUSD (limit: 3 wallets per IP per 10 minutes). No wallet install.
-- The page reads one call, `snapshot(id)`, every 500 ms. No indexer, no event logs. When the public RPC rate-limits, the browser falls back to `/api/rpc`, a relay to the server's private RPC (read methods and signed transactions only).
+- `/` live auction: 3D masonry block tower, bidding, 2.5 s rewind to the closing block, settlement receipt, QR code, and "Sell a position" panel. `/?id=N` shows lot N.
+- `/lots` every auction with live state, price, bid count and winner. `/wallet` balances, burner key backup/import, past bids with a `claim` fallback, and owned positions with `withdraw` once unlocked.
+- Join creates a burner wallet in `localStorage`; `/api/drip` sends 0.25 MON and 20,000 pre-approved tUSD (limit: 3 new wallets per IP per 10 minutes). No wallet extension needed.
+- The page polls one call, `snapshot(id)`, every 500 ms and interpolates blocks at 10 fps. No indexer, no event logs. When the public RPC rate-limits, the browser falls back to `/api/rpc`, a narrow relay to the server's private `RPC_URL` (read calls and signed transactions only).
 
 ## Contracts (Monad testnet, chain 10143)
 | | |
@@ -29,22 +29,23 @@ Split of `price - reserve`: 10% to losing leaders by blocks led, 5% protocol fee
 | tUSD / DEMO (test tokens) | [0xfbe74022…aad2](https://testnet.monadvision.com/address/0xfbe74022d1243abd2c1fb7523e635a182624aad2) / [0xa993aaf9…2aeb](https://testnet.monadvision.com/address/0xa993aaf9d8a0cc0a9408409a6fa2175fd5a72aeb) |
 | Dripper | [0x711a5529…dd42](https://testnet.monadvision.com/address/0x711a5529ed4f55c4c12dfdf199c90a80dbdcdd42) |
 
-Randomness: Pyth Entropy (`0x825c0390…3c07`).
+Randomness: Pyth Entropy ([0x825c0390…3c07](https://testnet.monadvision.com/address/0x825c0390f379c631f3cf11a82a37d20bddf93c07)).
 
 ## Run it
 ```
 npm install                   # on Windows add --script-shell pointing at Git Bash (anvil's install script is POSIX)
 npm run compile && npm run test:contracts
-cp .env.example .env          # DEPLOYER_KEY: fresh testnet-only key; RPC_URL: a private RPC (e.g. Alchemy, Monad testnet)
-npm run deploy                # writes lib/deployment.json
-npm run keeper                # leave running: draw, settle, claim (only one at a time)
-npm run show -- 20 100        # one auction with demo bots
+cp .env.example .env          # DEPLOYER_KEY: fresh testnet-only key; RPC_URL: private Monad testnet RPC
+npm run check                 # checks deployer MON balance and Pyth Entropy fee
+npm run deploy                # writes lib/deployment.json (pre-funds fee pool, dripper and keeper)
+npm run keeper                # leave running: draw, settle, claim (only one instance at a time)
+npm run show -- 20 100        # runs one live auction with demo bots (~50 s)
 npm run dev                   # http://localhost:3000
 ```
-Vercel: set `DEPLOYER_KEY` (and optionally `RPC_URL`) as server environment variables.
+Vercel: set `DEPLOYER_KEY` and `RPC_URL` (optional `NEXT_PUBLIC_RPC_URL`) as environment variables.
 
 ## Test result
-`npm run test:contracts`: PASS. 60 random auctions checked against an independent reference model, plus attack and rescue cases, on a local anvil. Live on testnet: join, bid from a phone, rewind, settlement and refunds checked end to end.
+`npm run test:contracts`: PASS (789 checks across 60 random auctions against an independent reference model—last bidder did not win in 26 of 49 sold lots—plus same-block bids, 1,000-block `rescue` and hostile-NFT refund tests on local anvil). Live on Monad testnet: 16 auctions drawn via Pyth Entropy across the closing window, verifying anti-sniping, live rewind, NFT settlement, leader rewards and refunds end to end.
 
 ## Limits
 - Testnet only, no audit, test tokens without value. Demo bidders are scripts, labelled "demo bot". The keeper only presses public buttons.

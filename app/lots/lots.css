@@ -1,60 +1,221 @@
-/* /lots: every block auction, newest first. Colours come from the global palette with fallbacks. */
-
-
+/* /lots: every block auction, newest first. */
 .lots-page {
-  min-height: 100vh; max-width: 1200px; margin: 0 auto; padding: 0 var(--pad) 3rem;
-  background: var(--paper); color: var(--ink);
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 3rem;
+  color: var(--ink);
   font-family: var(--sans), system-ui, sans-serif;
 }
-.lots-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; padding: 2rem 0 1.25rem; }
-.lots-head h1 { margin: 0; font-family: var(--display), sans-serif; font-weight: 500; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
-.lots-head p { color: var(--ink-2); font-size: 0.95rem; }
 
-.lots-note { padding: 1rem 0; color: var(--ink-2); }
-
-.lots-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-mid); }
-
-.lots-labels, .lots-row > a {
-  display: grid; align-items: baseline; column-gap: 1.25rem;
-  grid-template-columns: 4.5rem minmax(0, 2.2fr) minmax(0, 1.8fr) 6.5rem 3.5rem minmax(9.5rem, 1.4fr);
+.lots-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.6rem 0 1.1rem;
 }
+
+.lots-head h1 {
+  margin: 0;
+  font-family: var(--display), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1;
+}
+
+.lots-head p {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.lots-note {
+  padding: 1rem 0;
+  color: var(--ink-2);
+}
+
+.lots-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--chalk);
+  border: 1.5px solid var(--ink);
+  border-bottom: 0;
+  box-shadow: 4px 4px 0 var(--rule);
+}
+
+.lots-labels,
+.lots-row > a {
+  display: grid;
+  align-items: baseline;
+  column-gap: 1.25rem;
+  grid-template-columns: 5rem minmax(0, 2.2fr) minmax(0, 1.8fr) 6.8rem 3.8rem minmax(9.8rem, 1.4fr);
+}
+
 .lots-labels {
-  padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--rule);
-  font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper-well);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-2);
 }
-.lots-row { border-bottom: 1px solid var(--rule); }
-.lots-row > a { padding: 0.95rem 0.75rem; color: inherit; text-decoration: none; }
-.lots-row > a:hover { background: var(--paper-well); }
-.lots-row > a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
-.lots-page .num { text-align: right; font-family: var(--display), sans-serif; font-variant-numeric: lining-nums tabular-nums; }
-.lots-row em { font-style: normal; }
-.lots-row .num em { display: none; }
-.lots-row .lots-lot { font-family: var(--display), sans-serif; font-size: 1.15rem; white-space: nowrap; }
-.lots-row .lots-item { overflow-wrap: anywhere; }
-.lots-row .lots-state { color: var(--ink-2); }
-.lots-row.s1 .state { color: var(--ink); }
-.lots-row .lots-amount { font-size: 1.15rem; }
-.lots-row .lots-bids { color: var(--ink-2); }
-.lots-row .lots-who { display: flex; align-items: center; gap: 0.5rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lots-row .lots-who em:not(.none) { display: none; }
-.lots-row .lots-who em { color: var(--ink-3); font-size: 0.85rem; }
-.lots-row .lots-who em.none { font-size: inherit; }
-.lots-row .lots-who i { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 2px; outline: 1px solid var(--paper-well); }
+.lots-row {
+  border-bottom: 1px solid var(--rule);
+}
 
-/* Phone: each lot becomes a small two-column card. */
+.lots-row:last-child {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.lots-row > a {
+  padding: 0.85rem 0.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lots-row > a:hover {
+  background: var(--paper-well);
+}
+
+.lots-row > a:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.lots-page .num {
+  text-align: right;
+  font-family: var(--display), sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lots-row em {
+  font-style: normal;
+}
+
+.lots-row .num em {
+  display: none;
+}
+
+.lots-row .lots-lot {
+  font-family: var(--mono), monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lots-row .lots-item {
+  overflow-wrap: anywhere;
+}
+
+.lots-row .lots-state {
+  color: var(--ink-2);
+}
+
+.lots-row.s1 .lots-state {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.lots-row .lots-amount {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.lots-row .lots-bids {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.lots-row .lots-who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lots-row .lots-who em:not(.none) {
+  display: none;
+}
+
+.lots-row .lots-who em {
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+
+.lots-row .lots-who em.none {
+  font-size: inherit;
+}
+
+.lots-row .lots-who i {
+  flex: none;
+  width: 0.76rem;
+  height: 0.76rem;
+  border: 1px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* Phone: each lot becomes a crisp two-column ledger card. */
 @media (max-width: 760px) {
-  .lots-labels { display: none; }
-  .lots-row > a {
-    grid-template-columns: 1fr auto; row-gap: 0.3rem; padding: 0.9rem 0.25rem;
-    grid-template-areas: "lot amount" "item item" "state state" "who bids";
+  .lots-labels {
+    display: none;
   }
-  .lots-row .lots-lot { grid-area: lot; }
-  .lots-row .lots-amount { grid-area: amount; }
-  .lots-row .lots-item { grid-area: item; }
-  .lots-row .lots-state { grid-area: state; font-size: 0.95rem; }
-  .lots-row .lots-who { grid-area: who; font-size: 0.95rem; }
-  .lots-row .lots-who em:not(.none) { display: inline; }
-  .lots-row .lots-bids { grid-area: bids; font-size: 0.95rem; }
-  .lots-row .num em { display: inline; font-family: var(--sans), system-ui, sans-serif; font-size: 0.8rem; color: var(--ink-3); }
+
+  .lots-row > a {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.28rem;
+    padding: 0.85rem 0.75rem;
+    grid-template-areas:
+      "lot amount"
+      "item item"
+      "state state"
+      "who bids";
+  }
+
+  .lots-row .lots-lot {
+    grid-area: lot;
+  }
+
+  .lots-row .lots-amount {
+    grid-area: amount;
+  }
+
+  .lots-row .lots-item {
+    grid-area: item;
+    font-weight: 500;
+  }
+
+  .lots-row .lots-state {
+    grid-area: state;
+    font-size: 0.92rem;
+  }
+
+  .lots-row .lots-who {
+    grid-area: who;
+    font-size: 0.92rem;
+  }
+
+  .lots-row .lots-who em:not(.none) {
+    display: inline;
+  }
+
+  .lots-row .lots-bids {
+    grid-area: bids;
+    font-size: 0.92rem;
+  }
+
+  .lots-row .num em {
+    display: inline;
+    font-family: var(--sans), system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
 }

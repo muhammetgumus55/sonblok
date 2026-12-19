@@ -132,7 +132,7 @@ function LotRow({ r }: { r: Row }) {
         <span className="lots-lot">Lot {String(r.id)}</span>
         <span className="lots-item">{item}</span>
         <span className="lots-state">{state}</span>
-        <span className="num lots-amount">{amount !== null ? usd(amount) : '—'}<em> tUSD</em></span>
+        <span className="num lots-amount">{amount !== null ? <>{usd(amount)}<em> tUSD</em></> : '—'}</span>
         <span className="num lots-bids">{num(bids.length)}<em> bid{bids.length === 1 ? '' : 's'}</em></span>
         <span className="lots-who">{who ? <><i style={{ background: colour(who) }} /><em>{whoLabel} </em>{name(who)}</> : <em className="none">—</em>}</span>
       </a>
