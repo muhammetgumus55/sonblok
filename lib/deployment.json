@@ -1,0 +1,10 @@
+{
+  "chainId": 10143,
+  "auction": "0x64f2ca0ca7ad482df4f501927e1db98b366352e4",
+  "lock": "0xd2c13313e76ac0ff59543f9a28ce7843ad28d4af",
+  "cash": "0xfbe74022d1243abd2c1fb7523e635a182624aad2",
+  "demo": "0xa993aaf9d8a0cc0a9408409a6fa2175fd5a72aeb",
+  "dripper": "0x711a5529ed4f55c4c12dfdf199c90a80dbdcdd42",
+  "entropy": "0x825c0390f379c631f3cf11a82a37d20bddf93c07",
+  "randomness": "pyth"
+}
