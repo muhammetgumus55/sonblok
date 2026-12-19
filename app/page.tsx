@@ -219,81 +219,94 @@ export default function Page() {
   const b2 = nextBid(s, 2), b5 = nextBid(s, 5)
   const fee = a.state === 4 && winner ? (a.price - a.reserve) * 500n / 10000n : 0n
 
+  const unlock = pos ? new Date(Number(pos.unlockAt) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const height = Math.floor(a.state === 1 ? Math.max(p.block, Math.min(cur, end + 1)) : p.block)
+  const boardLabel = done ? (winner ? 'Sold to' : 'Result') : top ? 'Current bid' : 'Opens at the reserve'
+
   return (
     <main className="page">
-      <header>
+      <header className="bar">
         <h1>Son Blok</h1>
-        <span className="sub">Block auction #{String(id)} on Monad testnet</span>
+        <p className="lot">Lot {String(id)}</p>
+        <p className="height">Monad testnet<b>{num(height)}</b></p>
       </header>
 
-      <section className="item">
-        <h2>For sale</h2>
+      <section className="item" aria-label="Item for sale">
         {pos ? <>
-          <p className="big">{usd(pos.amount)} DEMO</p>
-          <p>locked until {new Date(Number(pos.unlockAt) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-          <dl>
-            <dt>Nominal value</dt><dd>{usd(pos.amount)} tUSD<small>assumed at 1 tUSD per DEMO</small></dd>
-            <dt>Reserve</dt><dd>{usd(a.reserve)} tUSD</dd>
+          <h2 className="title">{usd(pos.amount)} <span>DEMO</span></h2>
+          <p className="lede">Locked until {unlock}. Whoever holds this position then withdraws the tokens.</p>
+          <dl className="facts">
+            <div><dt>Nominal value</dt><dd>{usd(pos.amount)} tUSD</dd><dd className="aside">assumed at 1 tUSD per DEMO</dd></div>
+            <div><dt>Reserve</dt><dd>{usd(a.reserve)} tUSD</dd></div>
+            <div><dt>Closing window</dt><dd className="small">{num(ws)} to {num(end)}</dd></div>
           </dl>
-          <p className="note">Transferable lock. Issuer rules apply.</p>
-        </> : <><p className="big">Position #{String(a.tokenId)}</p><dl><dt>Reserve</dt><dd>{usd(a.reserve)} tUSD</dd></dl></>}
-        <p className="note">Closing window: blocks {num(ws)} to {num(end)}.</p>
+          <p className="issuer">Transferable lock. Issuer rules apply.</p>
+        </> : <>
+          <h2 className="title">Position <span>#{String(a.tokenId)}</span></h2>
+          <dl className="facts"><div><dt>Reserve</dt><dd>{usd(a.reserve)} tUSD</dd></div></dl>
+        </>}
+        <ol className="rules">
+          <li>Bids are open until block {num(end)}.</li>
+          <li>After that the chain draws the closing block, somewhere in the window.</li>
+          <li>Whoever led at the closing block wins. Leaders who lose share a reward.</li>
+        </ol>
       </section>
 
-      <section className="centre">
-        <Tower s={s} cur={cur} marker={marker} closed={done} />
+      <section className="centre" aria-live="polite">
+        <Tower s={s} cur={cur} marker={marker} closed={done} label={name} />
         <p className="state">{status}</p>
         {late && <p className="state late">{late}</p>}
       </section>
 
-      <section className="side">
-        <div className="lead">
-          <h2>{done ? (winner ? 'Winner' : 'Result') : 'Leading'}</h2>
-          <p className="big" style={{ color: leader ? colour(leader) : undefined }}>{leader ? name(leader) : unsold ? 'Not sold' : 'No bids yet'}</p>
-          <p className="num">{shownBid ? `${usd(shownBid)} tUSD` : `reserve ${usd(a.reserve)} tUSD`}</p>
+      <section className="board" aria-label="Bidding">
+        <div className="price">
+          <p className="label">{boardLabel}</p>
+          <p className="amount">{shownBid ? usd(shownBid) : unsold ? 'Not sold' : usd(a.reserve)}{(shownBid || !unsold) && <span> tUSD</span>}</p>
+          {leader && <p className="paddle"><i style={{ background: colour(leader) }} />{name(leader)}</p>}
         </div>
 
         <div className="act">
-          {!me ? <button className="primary" disabled={!!busy} onClick={join}>Join and get test money</button>
-            : isSeller ? <p>You are the seller of this auction.</p>
-              : a.state === 1 && cur <= end ? <>
-                <button className="primary" disabled={!canBid} onClick={() => bid(2)}>Bid {usd(b2)}</button>
-                {top && <button className="second" disabled={!canBid} onClick={() => bid(5)}>+5%: {usd(b5)}</button>}
-              </> : null}
+          {!me ? <button className="primary" disabled={!!busy} onClick={join}>{busy === 'join' ? 'Getting test money…' : 'Join and get test money'}</button>
+            : isSeller ? <p className="mine">You are the seller of this auction.</p>
+              : a.state === 1 && cur <= end ? <div className="buttons">
+                <button className="primary" disabled={!canBid} onClick={() => bid(2)}>{busy === 'bid' ? 'Sending…' : <>Bid <b>{usd(b2)}</b></>}</button>
+                {top && <button className="second" disabled={!canBid} onClick={() => bid(5)}>+5% <b>{usd(b5)}</b></button>}
+              </div> : null}
           {mine && <p className="mine">{mine}</p>}
-          {msg && <p className="msg">{msg}</p>}
+          {msg && <p className="msg" role="status">{msg}</p>}
         </div>
 
         {done && winner && a.state === 4 && (
           <div className="receipt">
-            <h2>Receipt</h2>
-            <dl>
-              <dt>Seller received</dt><dd>{usd(a.price - fee - a.leaderPool, 2)}</dd>
-              <dt>Winner paid</dt><dd>{usd(a.price, 2)}</dd>
-              <dt>Shared by leaders</dt><dd>{usd(a.leaderPool, 2)}</dd>
-              <dt>Protocol fee</dt><dd>{usd(fee, 2)}</dd>
-            </dl>
+            <table>
+              <caption>Settlement</caption>
+              <tbody>
+                <tr><th>Seller received</th><td>{usd(a.price - fee - a.leaderPool, 2)}</td></tr>
+                <tr><th>Winner paid</th><td>{usd(a.price, 2)}</td></tr>
+                <tr><th>Shared by leaders</th><td>{usd(a.leaderPool, 2)}</td></tr>
+                <tr><th>Protocol fee</th><td>{usd(fee, 2)}</td></tr>
+              </tbody>
+            </table>
             <a href={`${EXPLORER}/address/${D.auction}`} target="_blank" rel="noreferrer">Contract on the explorer</a>
           </div>
         )}
 
-        {url && <div className="qr"><QRCodeSVG value={url} size={150} bgColor="#F4F1E8" fgColor="#0E2A22" marginSize={2} /><span>Scan to bid</span></div>}
-
-        <div className="bids">
-          <h2>Last bids</h2>
-          {bids.length === 0 && <p className="muted">None yet.</p>}
-          <ol>
+        <table className="log">
+          <caption>Bids</caption>
+          <thead><tr><th>Block</th><th>Bidder</th><th>tUSD</th></tr></thead>
+          <tbody>
+            {bids.length === 0 && <tr><td colSpan={3} className="none">No bids yet.</td></tr>}
             {bids.slice(-6).reverse().map((b, i) => (
-              <li key={bids.length - i} className={revealed && b.blockNo > a.closeBlock && done ? 'void' : ''}>
-                <i style={{ background: colour(b.bidder) }} />
-                <span>{name(b.bidder)}</span>
-                <b>{usd(b.amount)}</b>
-                <small>#{num(b.blockNo)}</small>
-              </li>
+              <tr key={bids.length - i} className={done && b.blockNo > a.closeBlock ? 'void' : ''}>
+                <td>{num(b.blockNo)}</td>
+                <td><i style={{ background: colour(b.bidder) }} />{name(b.bidder)}</td>
+                <td>{usd(b.amount)}</td>
+              </tr>
             ))}
-          </ol>
-        </div>
+          </tbody>
+        </table>
 
+        {url && <div className="qr"><QRCodeSVG value={url} size={132} bgColor="#F1ECDF" fgColor="#0E2A22" marginSize={2} title="Scan to bid" /><p>Scan to bid from your phone. No wallet needed.</p></div>}
       </section>
 
       <Sell disabled={!me || !!busy} onSell={sell} />
