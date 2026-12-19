@@ -40,7 +40,8 @@ export const short = (a: string) => a.slice(0, 6) + '…' + a.slice(-4)
 
 // 8 fixed colours, picked from the address. Orange is reserved for the current and the closing block.
 export const COLOURS = ['#5DA9E9', '#F2D16B', '#E07A9A', '#8EE3C8', '#F4F1E8', '#C49A6C', '#E85D5D', '#9AA8FF']
-export const colour = (a: string) => COLOURS[parseInt(a.slice(2, 10), 16) % 8]
+// The three demo bots get the first three; real bidders share the other five, so nobody looks like a bot.
+export const colour = (a: string) => { const b = BOTS.indexOf(a.toLowerCase()); return b >= 0 && b < 3 ? COLOURS[b] : COLOURS[3 + parseInt(a.slice(2, 10), 16) % 5] }
 
 /** Index of the bid that led at block b (last bid with blockNo <= b), or -1. Same rule as settle(). */
 export function leaderIdx(bids: Bid[], b: bigint) {

@@ -111,13 +111,21 @@ export default function Page() {
     setBusy('')
   }
 
-  async function bid(amount: bigint) {
-    if (!s || id === null) return
+  // pct over the current top. If another bid lands first, re-read and try once more at the new top.
+  async function bid(pct: number) {
+    if (id === null) return
     setBusy('bid'); setMsg('Sending bid…')
-    try {
-      await send({ address: D.auction, abi: ABI.BlockAuction, functionName: 'bid', args: [id, amount] })
-      setMsg(`Bid ${usd(amount)} tUSD landed.`)
-    } catch (e) { setMsg('Bid failed: ' + errText(e)) }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const amount = nextBid(await snapshot(id), pct)
+        await send({ address: D.auction, abi: ABI.BlockAuction, functionName: 'bid', args: [id, amount] })
+        setMsg(`Bid ${usd(amount)} tUSD landed.`); break
+      } catch (e) {
+        const t = errText(e)
+        if (attempt === 0 && /raise|reverted/i.test(t)) { setMsg('Someone bid first. Retrying at the new price…'); await sleep(1500); continue }
+        setMsg(/raise|reverted/i.test(t) ? 'Someone bid first. Tap again.' : /closed/.test(t) ? 'Bidding is over.' : 'Bid failed: ' + t)
+      }
+    }
     setBusy(''); setCool(true); setTimeout(() => setCool(false), 1500) // 3+ blocks between own txs
   }
 
@@ -243,8 +251,8 @@ export default function Page() {
           {!me ? <button className="primary" disabled={!!busy} onClick={join}>Join and get test money</button>
             : isSeller ? <p>You are the seller of this auction.</p>
               : a.state === 1 && cur <= end ? <>
-                <button className="primary" disabled={!canBid} onClick={() => bid(b2)}>Bid {usd(b2)}</button>
-                {top && <button className="second" disabled={!canBid} onClick={() => bid(b5)}>+5%: {usd(b5)}</button>}
+                <button className="primary" disabled={!canBid} onClick={() => bid(2)}>Bid {usd(b2)}</button>
+                {top && <button className="second" disabled={!canBid} onClick={() => bid(5)}>+5%: {usd(b5)}</button>}
               </> : null}
           {mine && <p className="mine">{mine}</p>}
           {msg && <p className="msg">{msg}</p>}
