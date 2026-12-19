@@ -294,7 +294,10 @@ export default function Page() {
                 <tr><th>Protocol fee</th><td>{usd(fee, 2)}</td></tr>
               </tbody>
             </table>
-            <a href={`${EXPLORER}/address/${D.auction}`} target="_blank" rel="noreferrer">Contract on the explorer</a>
+            <p className="links">
+              <a href={`${EXPLORER}/address/${a.winner}`} target="_blank" rel="noreferrer">Winner on the explorer</a>
+              <a href={`${EXPLORER}/address/${D.auction}`} target="_blank" rel="noreferrer">Contract on the explorer</a>
+            </p>
           </div>
         )}
 

@@ -142,7 +142,8 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
 .receipt th { text-align: left; font-weight: 400; color: var(--paper-2); padding: 0.4rem 0; border-bottom: 1px solid var(--rule); }
 .receipt td { text-align: right; font-family: var(--serif); font-size: 1.35rem; border-bottom: 1px solid var(--rule); }
 .receipt tr:first-child td { font-size: 1.7rem; }
-.receipt a { display: inline-block; margin-top: 0.6rem; font-size: 0.9rem; color: var(--paper-2); }
+.receipt .links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.receipt a { font-size: 0.9rem; color: var(--paper-2); }
 
 .qr { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--rule); }
 .qr svg { display: block; }
