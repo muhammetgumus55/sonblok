@@ -14,7 +14,7 @@
   margin: 0 0 1.25rem;
   padding: 0.7rem 0.9rem;
   border-left: 3px solid var(--ink);
-  background: var(--rule));
+  background: var(--paper-well);
   font-size: 0.95rem;
   overflow-wrap: anywhere;
 }

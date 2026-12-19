@@ -24,7 +24,7 @@
 }
 .lots-row { border-bottom: 1px solid var(--rule); }
 .lots-row > a { padding: 0.95rem 0.75rem; color: inherit; text-decoration: none; }
-.lots-row > a:hover { background: var(--rule)); }
+.lots-row > a:hover { background: var(--paper-well); }
 .lots-row > a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 .lots-page .num { text-align: right; font-family: var(--display), sans-serif; font-variant-numeric: lining-nums tabular-nums; }
