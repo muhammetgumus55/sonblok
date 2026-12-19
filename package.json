@@ -1,0 +1,22 @@
+{
+  "name": "sonblok",
+  "private": true,
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test:contracts": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "keeper": "node scripts/keeper.mjs",
+    "show": "node scripts/show.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0",
+    "solc": "^0.8.28",
+    "viem": "^2.58.14"
+  },
+  "devDependencies": {
+    "@foundry-rs/anvil": "^1.7.1",
+    "@pythnetwork/entropy-sdk-solidity": "^2.2.1"
+  }
+}
