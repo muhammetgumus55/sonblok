@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { Nav } from '@/components/Nav'
 import type { Address, Hex } from 'viem'
 import { ABI, D, EXPLORER, ZERO, num, pub, same, short, snapshot, usd } from '@/lib/sonblok'
 import { KEY_RE, addressOf, drip, errText, forgetKey, getKey, newKey, send, setKey } from '@/lib/wallet'
@@ -200,7 +201,7 @@ export default function WalletPage() {
 
   return (
     <main className="wl">
-      <div className="wl-top"><Link href="/">← Live auction</Link></div>
+      <Nav />
       <h1 className="wl-title">Wallet</h1>
       {msg && <p className="wl-msg" role="status">{msg}</p>}
 

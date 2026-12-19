@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       last = String((e as { shortMessage?: string }).shortMessage || e)
       if (/served/.test(last)) return Response.json({ ok: true, served: true })
       if (/empty/.test(last)) return Response.json({ error: 'dripper is out of MON' }, { status: 503 })
-      if (!/nonce|replacement|underpriced|already known|429|rate|timed out/i.test(last) || i === 3) break
+      if (!/nonce|replacement|underpriced|already known|429|rate|timed out|RPC Request failed|HTTP request failed|fetch failed/i.test(last) || i === 3) break
       await sleep(300 + Math.random() * 600)
     }
   }

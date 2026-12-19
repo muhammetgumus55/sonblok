@@ -1,11 +1,12 @@
 'use client'
 import { usePathname } from 'next/navigation'
+import './nav.css'
 
 const LINKS = [
   { href: '/', label: 'Live' },
   { href: '/lots', label: 'All lots' },
   { href: '/wallet', label: 'Wallet' },
-  { href: '/sell', label: 'Sell' },
+  { href: '/#sell', label: 'Sell' },
 ]
 
 export function Nav() {

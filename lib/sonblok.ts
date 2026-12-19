@@ -17,7 +17,9 @@ export const chain = defineChain({
   id: D.chainId, name: 'Monad Testnet', nativeCurrency: { name: 'MON', symbol: 'MON', decimals: 18 },
   rpcUrls: { default: { http: RPCS } }, blockExplorers: { default: { name: 'MonadVision', url: EXPLORER } },
 })
-export const transport = () => fallback(RPCS.map(u => http(u, { retryCount: 1, timeout: 8000 })))
+// In the browser, our own /api/rpc relay (server-side private RPC) sits right after the public RPC.
+const browserRpcs = () => typeof window === 'undefined' ? RPCS : [RPCS[0], '/api/rpc', ...RPCS.slice(1)]
+export const transport = () => fallback(browserRpcs().map(u => http(u, { retryCount: u.startsWith('/') ? 2 : 0, timeout: 8000 })))
 export const pub = createPublicClient({ chain, transport: transport(), pollingInterval: 500, cacheTime: 0 })
 
 export const STATE = ['None', 'Live', 'Drawing', 'Revealed', 'Settled'] as const

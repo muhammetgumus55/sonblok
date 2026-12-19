@@ -4,6 +4,8 @@ import { QRCodeSVG } from 'qrcode.react'
 import { createWalletClient, decodeEventLog, parseEther, type Hex, type Address } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { Tower } from '@/components/Tower'
+import { Nav } from '@/components/Nav'
+import ChainActions from '@/components/ChainActions'
 import {
   ABI, BOTS, D, EXPLORER, ZERO, chain, colour, leaderIdx, ledBlocks, nextBid, num, pub, same, short,
   snapshot, split, transport, usd, type Snap,
@@ -222,7 +224,7 @@ export default function Page() {
     }
   }
 
-  const canBid = a.state === 1 && cur <= end && !!me && !isSeller && !busy && !cool
+  const canBid = a.state === 1 && cur <= end && !!me && !isSeller && !busy && !cool && !(top && same(top.bidder, me))
   const b2 = nextBid(s, 2), b5 = nextBid(s, 5)
   const fee = a.state === 4 && winner ? (a.price - a.reserve) * 500n / 10000n : 0n
 
@@ -235,6 +237,7 @@ export default function Page() {
       <header className="bar">
         <h1>Son Blok</h1>
         <p className="lot">Lot {String(id)}</p>
+        <Nav />
         <p className="height">Monad testnet<b>{num(height)}</b></p>
       </header>
 
@@ -281,6 +284,7 @@ export default function Page() {
               </div> : null}
           {mine && <p className="mine">{mine}</p>}
           {msg && <p className="msg" role="status">{msg}</p>}
+          {id !== null && <ChainActions s={s} id={id} me={me} send={send} busy={busy} />}
         </div>
 
         {done && winner && a.state === 4 && (
@@ -330,7 +334,7 @@ function Sell({ disabled, onSell }: { disabled: boolean; onSell: (f: { amount: s
     <label>{label}<input inputMode="numeric" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value.replace(/[^\d]/g, '') })} /></label>
   )
   return (
-    <details className="sell">
+    <details className="sell" id="sell" ref={el => { if (el && window.location.hash === '#sell') el.open = true }}>
       <summary>Sell a position</summary>
       <div className="grid">
         {field('amount', 'DEMO tokens')}{field('days', 'Locked for days')}{field('reserve', 'Reserve, tUSD')}
