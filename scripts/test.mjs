@@ -7,7 +7,7 @@ const pkg=`@foundry-rs/anvil-${process.platform}-${process.arch==='x64'?'amd64':
 const bin=path.join(path.dirname(createRequire(import.meta.url).resolve(pkg+'/package.json')),'bin',process.platform==='win32'?'anvil.exe':'anvil');
 const an=spawn(bin,['--silent','--port','8599','--no-mining'],{stdio:'inherit'}); await new Promise(r=>setTimeout(r,1500));
 const chain=defineChain({id:31337,name:'a',nativeCurrency:{name:'M',symbol:'M',decimals:18},rpcUrls:{default:{http:['http://127.0.0.1:8599']}}});
-const pub=createPublicClient({chain,transport:http(),cacheTime:0}); const rpc=(m,p=[])=>pub.request({method:m,params:p});
+const pub=createPublicClient({chain,transport:http(undefined,{timeout:120_000}),cacheTime:0}); const rpc=(m,p=[])=>pub.request({method:m,params:p});
 const acc=[...Array(8)].map((_,i)=>mnemonicToAccount('test test test test test test test test test test test junk',{addressIndex:i}));
 const w=acc.map(a=>createWalletClient({account:a,chain,transport:http()}));
 const mine=(n=1)=>rpc('anvil_mine',[toHex(n)]);
