@@ -1,0 +1,115 @@
+:root {
+  --ink: #0E2A22;
+  --ink-deep: #09201A;
+  --line: #24453A;
+  --paper: #F4F1E8;
+  --muted: #9FB5AA;
+  --signal: #FF6B1A;
+  --grey: #5C6B65;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 18px; line-height: 1.35; }
+h1, h2, .big, .num, dd, b { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+h1 { font-size: 2.2rem; margin: 0; letter-spacing: 0.01em; }
+h2 { font-size: 0.85rem; font-family: var(--sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 0.4rem; font-weight: 600; }
+p { margin: 0.25rem 0; }
+a { color: var(--paper); }
+.muted, small { color: var(--muted); }
+
+.empty { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 1rem; }
+
+.page {
+  display: grid; gap: 1.2rem 2rem; padding: 1.2rem 2rem 2rem; min-height: 100vh;
+  grid-template-columns: minmax(240px, 1fr) minmax(220px, 300px) minmax(280px, 1fr);
+  grid-template-areas: "head head head" "item centre side" "sell sell sell";
+  grid-template-rows: auto calc(100vh - 7rem) auto;
+}
+header { grid-area: head; display: flex; align-items: baseline; gap: 1.2rem; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; }
+header .sub { color: var(--muted); }
+
+.item { grid-area: item; align-self: start; }
+.item .big { font-size: 2.6rem; line-height: 1.1; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; margin: 1.2rem 0; }
+dt { color: var(--muted); }
+dd { margin: 0; font-size: 1.3rem; text-align: right; }
+dd small { display: block; font-family: var(--sans); font-size: 0.75rem; }
+.note { color: var(--muted); font-size: 0.9rem; margin-top: 0.8rem; }
+
+.centre { grid-area: centre; display: flex; flex-direction: column; min-height: 0; }
+.state { font-size: 1.15rem; text-align: center; margin-top: 0.8rem; min-height: 3em; }
+.state.late { color: var(--signal); min-height: 0; margin-top: 0; }
+
+.tower { position: relative; flex: 1; min-height: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--ink-deep); }
+.tower svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.brick { transform-box: fill-box; transform-origin: center; }
+.brick.future { stroke: var(--paper); stroke-opacity: 0.22; stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.brick.on { animation: drop 0.35s ease-out; }
+.brick.gone { animation: fall 0.9s ease-in forwards; }
+@keyframes drop { from { transform: translateY(-40%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fall {
+  0% { transform: none; opacity: 1; }
+  20% { transform: translateX(-2%) rotate(-1deg); }
+  100% { transform: translateY(160%) translateX(4%) rotate(4deg); opacity: 0.12; }
+}
+.mark { position: absolute; left: -6px; right: -6px; height: 0; border-top: 2px solid var(--paper); pointer-events: none; }
+.mark span { position: absolute; right: calc(100% + 8px); top: -0.7em; white-space: nowrap; font-size: 0.8rem; font-family: var(--serif); }
+.mark.window { border-top: 1px dashed var(--muted); }
+.mark.window span { color: var(--muted); left: 10px; right: auto; top: 4px; font-size: 0.7rem; font-family: var(--sans); }
+.mark.now { border-top: 3px solid var(--signal); box-shadow: 0 0 12px var(--signal); }
+.mark.now span, .mark.closing span { color: var(--signal); font-size: 1rem; }
+.mark.closing { border-top: 4px solid var(--signal); box-shadow: 0 0 16px var(--signal); }
+
+.side { grid-area: side; display: flex; flex-direction: column; gap: 1.2rem; min-height: 0; overflow: auto; }
+.lead .big { font-size: 2.4rem; line-height: 1.1; }
+.lead .num { font-size: 1.6rem; }
+
+button { font: inherit; border: 0; cursor: pointer; border-radius: 3px; }
+button:disabled { opacity: 0.4; cursor: default; }
+.primary { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.5rem; padding: 0.8rem 1rem; width: 100%; }
+.second { background: transparent; color: var(--paper); border: 1px solid var(--paper); padding: 0.55rem 1rem; margin-top: 0.5rem; width: 100%; }
+.mine { font-size: 1.1rem; margin-top: 0.6rem; }
+.msg { color: var(--muted); font-size: 0.9rem; margin-top: 0.4rem; word-break: break-word; }
+
+.receipt dl { margin: 0.4rem 0 0.6rem; }
+.receipt a { font-size: 0.9rem; color: var(--muted); }
+
+.bids ol { list-style: none; padding: 0; margin: 0; }
+.bids li { display: grid; grid-template-columns: 14px 1fr auto auto; align-items: center; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
+.bids li i { width: 14px; height: 14px; display: block; }
+.bids li b { font-size: 1.15rem; font-weight: normal; }
+.bids li small { font-size: 0.75rem; }
+.bids li.void { opacity: 0.4; text-decoration: line-through; }
+
+.qr { display: flex; align-items: center; gap: 1rem; }
+.qr span { color: var(--muted); }
+
+.sell { grid-area: sell; border-top: 1px solid var(--line); padding-top: 1rem; max-width: 900px; }
+.sell summary { cursor: pointer; font-family: var(--serif); font-size: 1.3rem; }
+.sell .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8rem; margin: 1rem 0 0.5rem; }
+.sell label { display: flex; flex-direction: column; gap: 0.3rem; color: var(--muted); font-size: 0.85rem; }
+.sell input { font: inherit; font-family: var(--serif); background: var(--ink-deep); color: var(--paper); border: 1px solid var(--line); padding: 0.45rem 0.6rem; font-size: 1.1rem; }
+.sell .second { width: auto; }
+
+/* Phone: small tower, top bid, one big button. */
+@media (max-width: 900px) {
+  html, body { font-size: 16px; }
+  .page {
+    padding: 0.8rem 1rem 2rem; gap: 1rem;
+    grid-template-columns: 88px 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas: "head head" "centre side" "item item" "sell sell";
+  }
+  header { flex-direction: column; gap: 0.1rem; }
+  h1 { font-size: 1.6rem; }
+  .centre { height: 62vh; }
+  .state { font-size: 0.85rem; text-align: left; position: static; }
+  .mark span { display: none; }
+  .mark.now span, .mark.closing span { display: block; position: absolute; left: 0; right: auto; top: -1.4em; font-size: 0.7rem; }
+  .side { overflow: visible; }
+  .lead .big { font-size: 1.8rem; }
+  .qr { display: none; }
+  .bids li:nth-child(n+4) { display: none; }
+  .item .big { font-size: 1.8rem; }
+}
