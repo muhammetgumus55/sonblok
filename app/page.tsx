@@ -91,7 +91,13 @@ export default function Page() {
 
   async function send(req: { address: Address; abi: readonly unknown[]; functionName: string; args: readonly unknown[] }) {
     const w = wallet()
-    const gas = (await pub.estimateContractGas({ ...req, account: w.account } as never)) * 12n / 10n
+    let gas: bigint
+    try { gas = (await pub.estimateContractGas({ ...req, account: w.account } as never)) * 12n / 10n }
+    catch (e) {
+      // A real revert stops here. A flaky public RPC (rate limit, bad gas cap) falls back to a fixed limit.
+      if (/revert|raise|closed|seller|reserve|owner|bad lock/i.test(errText(e))) throw e
+      gas = 400_000n
+    }
     const hash = await w.writeContract({ ...req, gas } as never)
     const r = await pub.waitForTransactionReceipt({ hash, timeout: 60_000, pollingInterval: 500 })
     if (r.status !== 'success') throw Error('reverted')

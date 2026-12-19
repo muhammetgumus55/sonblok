@@ -10,8 +10,9 @@ export const ABI = abiJson as unknown as {
 export const D = dep as { chainId: number; auction: Address; lock: Address; cash: Address; demo: Address; dripper: Address; entropy: Address; randomness: string }
 export const EXPLORER = 'https://testnet.monadvision.com'
 
-// The public Monad RPC rate-limits shared IPs hard, so fall back across public endpoints.
-const RPCS = (process.env.NEXT_PUBLIC_RPC_URL || 'https://rpc.ankr.com/monad_testnet,https://testnet-rpc.monad.xyz,https://monad-testnet.drpc.org').split(',')
+// Public Monad RPC first (rate limit is per IP, so per phone), Ankr as fallback.
+// Not dRPC: it rejects eth_estimateGas that carries fee fields ("user-specified gas exceeds provider limit").
+const RPCS = (process.env.NEXT_PUBLIC_RPC_URL || 'https://testnet-rpc.monad.xyz,https://rpc.ankr.com/monad_testnet').split(',')
 export const chain = defineChain({
   id: D.chainId, name: 'Monad Testnet', nativeCurrency: { name: 'MON', symbol: 'MON', decimals: 18 },
   rpcUrls: { default: { http: RPCS } }, blockExplorers: { default: { name: 'MonadVision', url: EXPLORER } },
