@@ -1,11 +1,11 @@
 .site-nav {
   display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem;
-  padding: 1rem 0; border-bottom: 1px solid var(--rule, #2B4A3F);
-  font-family: var(--sans, system-ui), system-ui, sans-serif; font-size: 0.95rem;
+  padding: 1rem 0; border-bottom: 1px solid var(--rule);
+  font-family: var(--sans), system-ui, sans-serif; font-size: 0.95rem;
 }
-.site-nav a { color: var(--paper-2, #C9D2C4); text-decoration: none; padding: 0.25rem 0; border-bottom: 2px solid transparent; }
-.site-nav a:hover { color: var(--paper, #F1ECDF); }
-.site-nav a[aria-current="page"] { color: var(--paper, #F1ECDF); border-bottom-color: var(--paper, #F1ECDF); }
+.site-nav a { color: var(--ink-2); text-decoration: none; padding: 0.25rem 0; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* Inside the auction page header bar */
 .bar .site-nav { padding: 0; border: 0; margin-left: 1.5rem; }

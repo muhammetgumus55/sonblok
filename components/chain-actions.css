@@ -2,10 +2,10 @@
 .chain-actions {
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px dashed var(--rule, #2B4A3F);
-  background: var(--paper, #F1ECDF);
-  color: var(--ink, #1B1B1B);
-  font-family: var(--sans, system-ui, sans-serif);
+  border: 1px dashed var(--rule);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans), system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -13,14 +13,14 @@
 .chain-actions__btn {
   margin-top: 8px;
   padding: 6px 12px;
-  border: 1px solid var(--rule, #2B4A3F);
+  border: 1px solid var(--rule);
   background: transparent;
-  color: var(--rule, #2B4A3F);
+  color: var(--rule);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
-.chain-actions__btn:hover:not(:disabled) { background: var(--rule, #2B4A3F); color: var(--paper, #F1ECDF); }
+.chain-actions__btn:hover:not(:disabled) { background: var(--rule); color: var(--ink); }
 .chain-actions__btn:disabled { opacity: 0.5; cursor: default; }
 .chain-actions__hint, .chain-actions__err { margin: 6px 0 0; font-size: 12px; }
-.chain-actions__err { color: var(--alert, #A33A2B); }
+.chain-actions__err { color: var(--signal); }

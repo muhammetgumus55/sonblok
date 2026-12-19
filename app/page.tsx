@@ -170,8 +170,8 @@ export default function Page() {
     setBusy('')
   }
 
-  if (id === 0n) return <main className="empty"><h1>Son Blok</h1><p>No auction yet.</p></main>
-  if (!s) return <main className="empty"><h1>Son Blok</h1><p>{msg || 'Reading the chain…'}</p></main>
+  if (id === 0n) return <main className="standby"><div className="standby-box"><h1>Son Blok</h1><p>No auction yet.</p></div></main>
+  if (!s) return <main className="standby"><div className="standby-box"><h1>Son Blok</h1><p>{msg || 'Reading the chain…'}</p></div></main>
 
   const { a, bids } = s
   const p = poll.current
@@ -233,57 +233,109 @@ export default function Page() {
   const boardLabel = done ? (winner ? 'Sold to' : 'Result') : top ? 'Current bid' : 'Opens at the reserve'
 
   return (
-    <main className="page">
-      <header className="bar">
-        <h1>Son Blok</h1>
-        <p className="lot">Lot {String(id)}</p>
+    <main className="sheet">
+      <header className="masthead">
+        <div className="brand">
+          <h1>Son Blok</h1>
+          <p className="lot-stamp">Lot {String(id)}</p>
+        </div>
         <Nav />
-        <p className="height">Monad testnet<b>{num(height)}</b></p>
+        <p className="chain-counter">
+          <span>Monad testnet</span>
+          <b>{num(height)}</b>
+        </p>
       </header>
 
-      <section className="item" aria-label="Item for sale">
-        {pos ? <>
-          <h2 className="title">{usd(pos.amount)} <span>DEMO</span></h2>
-          <p className="lede">Locked until {unlock}. Whoever holds this position then withdraws the tokens.</p>
-          <dl className="facts">
-            <div><dt>Nominal value</dt><dd>{usd(pos.amount)} tUSD</dd><dd className="aside">assumed at 1 tUSD per DEMO</dd></div>
-            <div><dt>Reserve</dt><dd>{usd(a.reserve)} tUSD</dd></div>
-            <div><dt>Closing window</dt><dd className="small">{num(ws)} to {num(end)}</dd></div>
-          </dl>
-          <p className="issuer">Transferable lock. Issuer rules apply.</p>
-        </> : <>
-          <h2 className="title">Position <span>#{String(a.tokenId)}</span></h2>
-          <dl className="facts"><div><dt>Reserve</dt><dd>{usd(a.reserve)} tUSD</dd></div></dl>
-        </>}
-        <ol className="rules">
+      <section className="spec" aria-label="Item for sale">
+        {pos ? (
+          <>
+            <div className="lot-heading">
+              <h2 className="lot-title">{usd(pos.amount)} <span>DEMO</span></h2>
+              <p className="lot-lede">Locked until {unlock}. Whoever holds this position then withdraws the tokens.</p>
+            </div>
+            <dl className="spec-table">
+              <div>
+                <dt>Nominal value</dt>
+                <dd>{usd(pos.amount)} tUSD</dd>
+                <dd className="spec-note">assumed at 1 tUSD per DEMO</dd>
+              </div>
+              <div>
+                <dt>Reserve</dt>
+                <dd>{usd(a.reserve)} tUSD</dd>
+              </div>
+              <div>
+                <dt>Closing window</dt>
+                <dd className="spec-mono">{num(ws)} to {num(end)}</dd>
+              </div>
+            </dl>
+            <p className="spec-legal">Transferable lock. Issuer rules apply.</p>
+          </>
+        ) : (
+          <>
+            <div className="lot-heading">
+              <h2 className="lot-title">Position <span>#{String(a.tokenId)}</span></h2>
+            </div>
+            <dl className="spec-table">
+              <div>
+                <dt>Reserve</dt>
+                <dd>{usd(a.reserve)} tUSD</dd>
+              </div>
+            </dl>
+          </>
+        )}
+
+        <ol className="rule-list">
           <li>Bids are open until block {num(end)}.</li>
           <li>After that the chain draws the closing block, somewhere in the window.</li>
           <li>Whoever led at the closing block wins. Leaders who lose share a reward.</li>
         </ol>
       </section>
 
-      <section className="centre" aria-live="polite">
+      <section className="elevation" aria-label="Block tower">
         <Tower s={s} cur={cur} marker={marker} closed={done} label={name} />
-        <p className="state">{status}</p>
-        {late && <p className="state late">{late}</p>}
       </section>
 
-      <section className="board" aria-label="Bidding">
-        <div className="price">
-          <p className="label">{boardLabel}</p>
-          <p className="amount">{shownBid ? usd(shownBid) : unsold ? 'Not sold' : usd(a.reserve)}{(shownBid || !unsold) && <span> tUSD</span>}</p>
-          {leader && <p className="paddle"><i style={{ background: colour(leader) }} />{name(leader)}</p>}
+      <div className="datum" aria-live="polite">
+        <p className="datum-status">{status}</p>
+        {late && <p className="datum-late">{late}</p>}
+      </div>
+
+      <section className="deck" aria-label="Bidding">
+        <div className="tally">
+          <p className="tally-head">{boardLabel}</p>
+          <p className="tally-price">
+            {shownBid ? usd(shownBid) : unsold ? 'Not sold' : usd(a.reserve)}
+            {(shownBid || !unsold) && <span> tUSD</span>}
+          </p>
+          {leader && (
+            <p className="leader-chip">
+              <i className="swatch" style={{ background: colour(leader) }} />
+              <span>{name(leader)}</span>
+            </p>
+          )}
         </div>
 
-        <div className="act">
-          {!me ? <button className="primary" disabled={!!busy} onClick={join}>{busy === 'join' ? 'Getting test money…' : 'Join and get test money'}</button>
-            : isSeller ? <p className="mine">You are the seller of this auction.</p>
-              : a.state === 1 && cur <= end ? <div className="buttons">
-                <button className="primary" disabled={!canBid} onClick={() => bid(2)}>{busy === 'bid' ? 'Sending…' : <>Bid <b>{usd(b2)}</b></>}</button>
-                {top && <button className="second" disabled={!canBid} onClick={() => bid(5)}>+5% <b>{usd(b5)}</b></button>}
-              </div> : null}
-          {mine && <p className="mine">{mine}</p>}
-          {msg && <p className="msg" role="status">{msg}</p>}
+        <div className="actions">
+          {!me ? (
+            <button className="btn-primary" disabled={!!busy} onClick={join}>
+              <span>{busy === 'join' ? 'Getting test money…' : 'Join and get test money'}</span>
+            </button>
+          ) : isSeller ? (
+            <p className="mine-line">You are the seller of this auction.</p>
+          ) : a.state === 1 && cur <= end ? (
+            <div className="bid-controls">
+              <button className="btn-primary" disabled={!canBid} onClick={() => bid(2)}>
+                {busy === 'bid' ? <span>Sending…</span> : <><span>Bid</span><b>{usd(b2)}</b></>}
+              </button>
+              {top && (
+                <button className="btn-step" disabled={!canBid} onClick={() => bid(5)}>
+                  <span>+5%</span><b>{usd(b5)}</b>
+                </button>
+              )}
+            </div>
+          ) : null}
+          {mine && <p className="mine-line">{mine}</p>}
+          {msg && <p className="tx-note" role="status">{msg}</p>}
           {id !== null && <ChainActions s={s} id={id} me={me} send={send} busy={busy} />}
         </div>
 
@@ -298,29 +350,36 @@ export default function Page() {
                 <tr><th>Protocol fee</th><td>{usd(fee, 2)}</td></tr>
               </tbody>
             </table>
-            <p className="links">
+            <p className="receipt-links">
               <a href={`${EXPLORER}/address/${a.winner}`} target="_blank" rel="noreferrer">Winner on the explorer</a>
               <a href={`${EXPLORER}/address/${D.auction}`} target="_blank" rel="noreferrer">Contract on the explorer</a>
             </p>
           </div>
         )}
 
-        <table className="log">
+        <table className="bid-log">
           <caption>Bids</caption>
-          <thead><tr><th>Block</th><th>Bidder</th><th>tUSD</th></tr></thead>
+          <thead>
+            <tr><th>Block</th><th>Bidder</th><th>tUSD</th></tr>
+          </thead>
           <tbody>
-            {bids.length === 0 && <tr><td colSpan={3} className="none">No bids yet.</td></tr>}
+            {bids.length === 0 && <tr><td colSpan={3} className="empty-row">No bids yet.</td></tr>}
             {bids.slice(-6).reverse().map((b, i) => (
               <tr key={bids.length - i} className={done && b.blockNo > a.closeBlock ? 'void' : ''}>
                 <td>{num(b.blockNo)}</td>
-                <td><i style={{ background: colour(b.bidder) }} />{name(b.bidder)}</td>
+                <td><i className="swatch" style={{ background: colour(b.bidder) }} />{name(b.bidder)}</td>
                 <td>{usd(b.amount)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        {url && <div className="qr"><QRCodeSVG value={url} size={132} bgColor="#F1ECDF" fgColor="#0E2A22" marginSize={2} title="Scan to bid" /><p>Scan to bid from your phone. No wallet needed.</p></div>}
+        {url && (
+          <div className="qr-panel">
+            <QRCodeSVG value={url} size={104} bgColor="#F8FAFC" fgColor="#0F1724" marginSize={1} title="Scan to bid" />
+            <p>Scan to bid from your phone. No wallet needed.</p>
+          </div>
+        )}
       </section>
 
       <Sell disabled={!me || !!busy} onSell={sell} />
@@ -331,17 +390,27 @@ export default function Page() {
 function Sell({ disabled, onSell }: { disabled: boolean; onSell: (f: { amount: string; days: string; reserve: string; safe: string; window: string }) => void }) {
   const [f, setF] = useState({ amount: '10000', days: '180', reserve: '5000', safe: '20', window: '100' })
   const field = (k: keyof typeof f, label: string) => (
-    <label>{label}<input inputMode="numeric" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value.replace(/[^\d]/g, '') })} /></label>
+    <label>
+      <span>{label}</span>
+      <input inputMode="numeric" value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value.replace(/[^\d]/g, '') })} />
+    </label>
   )
   return (
-    <details className="sell" id="sell" ref={el => { if (el && window.location.hash === '#sell') el.open = true }}>
+    <details className="sell-panel" id="sell" ref={el => { if (el && window.location.hash === '#sell') el.open = true }}>
       <summary>Sell a position</summary>
-      <div className="grid">
-        {field('amount', 'DEMO tokens')}{field('days', 'Locked for days')}{field('reserve', 'Reserve, tUSD')}
-        {field('safe', 'Safe blocks')}{field('window', 'Window blocks')}
+      <div className="sell-body">
+        <div className="sell-fields">
+          {field('amount', 'DEMO tokens')}
+          {field('days', 'Locked for days')}
+          {field('reserve', 'Reserve, tUSD')}
+          {field('safe', 'Safe blocks')}
+          {field('window', 'Window blocks')}
+        </div>
+        <div className="sell-foot">
+          <p className="sell-note">Mints test DEMO, locks it as an NFT, approves the auction and starts it. Four transactions from your burner wallet.</p>
+          <button className="btn-secondary" disabled={disabled} onClick={() => onSell(f)}>Lock and start</button>
+        </div>
       </div>
-      <p className="muted">Mints test DEMO, locks it as an NFT, approves the auction and starts it. Four transactions from your burner wallet.</p>
-      <button className="second" disabled={disabled} onClick={() => onSell(f)}>Lock and start</button>
     </details>
   )
 }
