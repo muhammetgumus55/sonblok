@@ -34,7 +34,14 @@ export default function Page() {
     const q = new URLSearchParams(window.location.search).get('id')
     const k = localStorage.getItem(KEY); if (k && /^0x[0-9a-fA-F]{64}$/.test(k)) setKey(k as Hex)
     if (q && /^\d+$/.test(q)) { setId(BigInt(q)); setFixedId(true); return }
-    pub.readContract({ address: D.auction, abi: ABI.BlockAuction, functionName: 'count' }).then(c => setId(c as bigint)).catch(() => setMsg('Cannot reach the chain. Retrying.'))
+    let stop = false
+    ;(async () => {
+      for (let i = 0; !stop; i++) {
+        try { setId(await pub.readContract({ address: D.auction, abi: ABI.BlockAuction, functionName: 'count' }) as bigint); return }
+        catch { if (i > 0) setMsg('The public RPC is busy. Retrying.'); await sleep(1200 + Math.random() * 800) }
+      }
+    })()
+    return () => { stop = true }
   }, [])
 
   useEffect(() => { if (id !== null) setUrl(`${window.location.origin}/?id=${id}`) }, [id])
